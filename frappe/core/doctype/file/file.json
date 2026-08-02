@@ -126,6 +126,7 @@
   {
    "fieldname": "attached_to_doctype",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Attached To DocType",
    "options": "DocType",
@@ -144,6 +145,7 @@
   {
    "fieldname": "attached_to_field",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Attached To Field",
    "read_only": 1
   },
@@ -190,7 +192,7 @@
  "icon": "fa fa-file",
  "idx": 1,
  "links": [],
- "modified": "2024-05-09 11:46:42.917146",
+ "modified": "2025-12-02 14:31:26.159553",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "File",

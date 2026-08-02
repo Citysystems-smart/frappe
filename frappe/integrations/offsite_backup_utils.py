@@ -92,14 +92,17 @@ def get_chunk_site(file_size):
 		return 15 * MB
 
 
+
 def validate_file_size():
-	frappe.flags.create_new_backup = True
-	latest_file, site_config = get_latest_backup_file()
-	file_size = get_file_size(latest_file, unit="GB") if latest_file else 0
+    frappe.flags.create_new_backup = True
+    try:
+        latest_file, site_config = get_latest_backup_file()
+        file_size = get_file_size(latest_file, unit="GB") if latest_file else 0
+    except:
+        pass
 
-	if file_size > 1:
-		frappe.flags.create_new_backup = False
-
+    # if file_size > 1:
+    #     frappe.flags.create_new_backup = False
 
 def generate_files_backup():
 	from frappe.utils.backups import BackupGenerator

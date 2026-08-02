@@ -160,22 +160,44 @@ class EmailQueue(Document):
 		with SendMailContext(self, smtp_server_instance) as ctx:
 			ctx.fetch_smtp_server()
 			message = None
+			added_to_sent_folder = False
+			# original_receivers = ""#just remove later
+			# my_receivers = ""#just remove later
+			# receiver_used = "" #just remove later
+			default_sender = frappe.db.get_value("User", "Administrator", "email")
 			for recipient in self.recipients:
+				receiver, is_default_sender = (recipient.recipient, True) if default_sender in self.sender else ((self.to + self.cc), False)
 				if recipient.is_mail_sent():
 					continue
+				
+				
 
 				message = ctx.build_message(recipient.recipient)
 				if method := get_hook_method("override_email_send"):
 					method(self, self.sender, recipient.recipient, message)
 				else:
-					if not frappe.flags.in_test or frappe.flags.testing_email:
-						ctx.smtp_server.session.sendmail(
-							from_addr=self.sender,
-							to_addrs=recipient.recipient,
-							msg=message.decode("utf-8").encode(),
-						)
-
+					# try: #just remove later
+					# 	original_receivers += recipient.recipient
+					# 	my_receivers += str(self.to + self.cc)
+					# 	receiver_used += str(receiver)
+					# except:
+					# 	pass
+					
+					if not added_to_sent_folder or is_default_sender:
+						if not frappe.flags.in_test or frappe.flags.testing_email:
+							ctx.smtp_server.session.sendmail(
+								from_addr=self.sender,
+								to_addrs=receiver,
+								msg=message.decode("utf-8").encode(),
+							)
+							added_to_sent_folder = True
 				ctx.update_recipient_status_to_sent(recipient)
+
+			# try: #just remove later
+			# 	msg = f"Original: {original_receivers}, my receivers: {my_receivers}, used: {receiver_used}"
+			# 	frappe.log_error("email debugging",msg)
+			# except:
+			# 	pass
 
 			if frappe.flags.in_test and not frappe.flags.testing_email:
 				frappe.flags.sent_mail = message

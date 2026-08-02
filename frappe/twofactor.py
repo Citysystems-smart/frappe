@@ -65,7 +65,12 @@ def two_factor_is_enabled(user=None):
 
 
 def should_run_2fa(user):
-	"""Check if 2fa should run."""
+		# custom script
+	check_doctype_avalible = frappe.get_all('DocType', filters={'name': 'Temporary User Access'}, fields=['name'], order_by='name')
+	if len(check_doctype_avalible) > 0:
+		check_temp_user = frappe.get_all('Temporary User Access', filters={'temp_user': user, 'status': 'Change Password'}, fields=['name', 'status','temp_user'], order_by='name')
+		if len(check_temp_user) > 0 and check_temp_user[0].temp_user == user and check_temp_user[0].status == 'Change Password':
+				return False
 	return two_factor_is_enabled(user=user)
 
 

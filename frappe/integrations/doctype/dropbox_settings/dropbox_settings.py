@@ -60,7 +60,7 @@ def take_backup():
 	enqueue(
 		"frappe.integrations.doctype.dropbox_settings.dropbox_settings.take_backup_to_dropbox",
 		queue="long",
-		timeout=1500,
+		timeout=None,
 	)
 	frappe.msgprint(_("Queued for backup. It may take a few minutes to an hour."))
 
@@ -91,7 +91,7 @@ def take_backup_to_dropbox(retry_count=0, upload_db_backup=True):
 			if cint(frappe.db.get_single_value("Dropbox Settings", "send_email_for_successful_backup")):
 				send_email(True, "Dropbox", "Dropbox Settings", "send_notifications_to")
 	except JobTimeoutException:
-		if retry_count < 2:
+		if retry_count < 5:
 			args = {
 				"retry_count": retry_count + 1,
 				"upload_db_backup": False,  # considering till worker timeout db backup is uploaded
@@ -99,7 +99,7 @@ def take_backup_to_dropbox(retry_count=0, upload_db_backup=True):
 			enqueue(
 				"frappe.integrations.doctype.dropbox_settings.dropbox_settings.take_backup_to_dropbox",
 				queue="long",
-				timeout=1500,
+				timeout=None,
 				**args,
 			)
 	except Exception:
@@ -158,7 +158,7 @@ def upload_from_folder(path, is_private, dropbox_folder, dropbox_client, did_not
 
 	for f in frappe.get_all(
 		"File",
-		filters={"is_folder": 0, "is_private": is_private, "uploaded_to_dropbox": 0},
+		filters=[["File","uploaded_to_dropbox","=",0],["File","file_name","not like","%QRCODE%"],["File","is_private","=",is_private],["File","is_folder","=",0], ["File","creation","Between",["2025-12-23","2025-12-27"]]],
 		fields=["file_url", "name", "file_name"],
 	):
 		if not f.file_url:
@@ -245,6 +245,7 @@ def create_folder_if_not_exists(folder, dropbox_client):
 
 def update_file_dropbox_status(file_name):
 	frappe.db.set_value("File", file_name, "uploaded_to_dropbox", 1, update_modified=False)
+	frappe.db.commit()
 
 
 def is_fresh_upload():

@@ -550,6 +550,7 @@ def get_contacts(email_strings: list[str], auto_create_contact=False) -> list[st
 					{"doctype": "Contact", "first_name": contact_name, "name": contact_name}
 				)
 				contact.add_email(email_id=email, is_primary=True)
+				contact.flags["ignore_mandatory"] = 1
 				contact.insert(ignore_permissions=True)
 				contact_name = contact.name
 			except Exception:

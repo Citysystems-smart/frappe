@@ -632,6 +632,7 @@ class InboundMail(Email):
 			return communication
 
 		self.flags.is_new_communication = True
+		# if self.is_reply_to_system_sent_mail():
 		return self._build_communication_doc()
 
 	def _build_communication_doc(self):
@@ -766,7 +767,7 @@ class InboundMail(Email):
 			reference_doctype, reference_name = parent.reference_doctype, parent.reference_name
 			reference_document = self.get_doc(reference_doctype, reference_name, ignore_error=True)
 
-		if not reference_document and self.email_account.append_to:
+		if not reference_document and self.email_account.append_to and self.is_reply_to_system_sent_mail():
 			reference_document = self.match_record_by_subject_and_sender(self.email_account.append_to)
 
 		self._reference_document = reference_document or ""
